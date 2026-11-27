@@ -5,14 +5,16 @@ import type { RouteResult } from '../types/api';
 
 interface Props {
   route: RouteResult;
+  recommendation: { reasons: string[]; warnings: string[] } | null;
 }
 
-export function FindingsAssistant({ route }: Props) {
-  const [open, setOpen] = useState(false);
+export function FindingsAssistant({ route, recommendation }: Props) {
+  const [open, setOpen] = useState(true);
   const notableCheckpoint = route.checkpoints
     .filter((checkpoint) => checkpoint.risk !== 'low')
     .sort((a, b) => RISK_META[b.risk].rank - RISK_META[a.risk].rank || a.distance_mi - b.distance_mi)[0];
   const highestMileageLevel = [...RISK_ORDER].reverse().find((level) => route.risk.miles_by_level[level] > 0);
+  const elevatedMiles = RISK_ORDER.slice(2).reduce((total, level) => total + route.risk.miles_by_level[level], 0);
 
   return (
     <aside className={`assistant${open ? ' assistant--open' : ''}`} aria-label="Route findings assistant">
@@ -20,19 +22,31 @@ export function FindingsAssistant({ route }: Props) {
         <section className="assistant__panel" aria-labelledby="assistant-title">
           <header className="assistant__head">
             <div>
-              <span className="assistant__eyebrow">Route guide</span>
-              <h2 id="assistant-title">What these findings mean</h2>
+              <span className="assistant__eyebrow">Route explanation</span>
+              <h2 id="assistant-title">Why this route?</h2>
             </div>
             <button type="button" className="assistant__close" aria-label="Close route guide" onClick={() => setOpen(false)}>
               ×
             </button>
           </header>
           <p>
-            <strong>{route.label}</strong> has a {RISK_META[route.risk.max_level].label.toLowerCase()} overall risk.
+            <strong>{route.label}</strong> has a {RISK_META[route.risk.max_level].label.toLowerCase()} peak risk.
+            {' '}About {elevatedMiles.toLocaleString('en-US')} mi are rated high risk or worse.
             {route.risk.blocked
               ? ' No-travel weather is forecast along this route; consider another route or departure time.'
               : ' No no-travel conditions were found for this route.'}
           </p>
+          {recommendation && recommendation.reasons.length > 0 && (
+            <div className="assistant__finding">
+              <span className="assistant__finding-title">Why it was recommended</span>
+              <ul>
+                {recommendation.reasons.map((reason) => <li key={reason}>{reason}</li>)}
+              </ul>
+            </div>
+          )}
+          {recommendation?.warnings.map((warning) => (
+            <p key={warning} className="assistant__note">{warning}</p>
+          ))}
           {highestMileageLevel && (
             <p>
               The most serious conditions cover {route.risk.miles_by_level[highestMileageLevel].toLocaleString('en-US')} mi

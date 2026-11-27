@@ -127,7 +127,12 @@ export default function App() {
 
       <MapControls map={map} focus={focus} onToggleFocus={togglePanels} fullscreen={fullscreen} />
 
-      {focus && selected && <FindingsAssistant route={selected.route} />}
+      {selected && (
+        <FindingsAssistant
+          route={selected.route}
+          recommendation={selectedId === plan?.recommended_route_id ? plan.recommendation : null}
+        />
+      )}
 
       {plan && (
         <HeatmapDock

@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import type { Checkpoint, RouteResult } from '../types/api';
@@ -58,6 +58,26 @@ describe('TripForm', () => {
       load_weight_lb: 35000,
       interval_miles: 50,
     });
+  });
+
+  it('prevents native form navigation and keeps the entered departure while planning', async () => {
+    const onSubmit = vi.fn();
+    const { rerender } = wrap(<TripForm onSubmit={onSubmit} loading={false} />);
+    const departure = screen.getByLabelText('Departure');
+    fireEvent.change(departure, { target: { value: '2030-01-02T13:45' } });
+
+    const form = departure.closest('form');
+    expect(form).not.toBeNull();
+    const submitEvent = new Event('submit', { bubbles: true, cancelable: true });
+    act(() => form?.dispatchEvent(submitEvent));
+    expect(submitEvent.defaultPrevented).toBe(true);
+
+    rerender(
+      <QueryClientProvider client={new QueryClient()}>
+        <TripForm onSubmit={onSubmit} loading />
+      </QueryClientProvider>,
+    );
+    expect(screen.getByLabelText('Departure')).toHaveValue('2030-01-02T13:45');
   });
 
   it('disables submit while loading', () => {
@@ -144,15 +164,18 @@ describe('HeatmapDock', () => {
 
 describe('FindingsAssistant', () => {
   it('explains the selected route risk and points to a notable checkpoint', async () => {
-    render(<FindingsAssistant route={route} />);
-    await userEvent.click(screen.getByRole('button', { name: 'Explain route findings' }));
+    render(<FindingsAssistant route={route} recommendation={{ reasons: ['Fewer high-risk miles.'], warnings: [] }} />);
 
-    expect(screen.getByRole('heading', { name: 'What these findings mean' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Why this route?' })).toBeInTheDocument();
     expect(
-      screen.getByText((_text, element) => element?.tagName === 'P' && Boolean(element.textContent?.includes('Route A has a high overall risk'))),
+      screen.queryByText((_text, element) => element?.tagName === 'P' && Boolean(element.textContent?.includes('Route A has a high overall risk'))),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByText((_text, element) => element?.tagName === 'P' && Boolean(element.textContent?.includes('Route A has a high peak risk'))),
     ).toBeInTheDocument();
     expect(screen.getByText(/Mile 25 · high/)).toBeInTheDocument();
     expect(screen.getByText(/50 mi at high risk/)).toBeInTheDocument();
+    expect(screen.getByText('Fewer high-risk miles.')).toBeInTheDocument();
   });
 
   it('warns when the route contains no-travel conditions', async () => {
@@ -166,8 +189,7 @@ describe('FindingsAssistant', () => {
       },
       checkpoints: [cp(1, 'no_travel')],
     };
-    render(<FindingsAssistant route={blockedRoute} />);
-    await userEvent.click(screen.getByRole('button', { name: 'Explain route findings' }));
+    render(<FindingsAssistant route={blockedRoute} recommendation={null} />);
 
     expect(screen.getByText(/No-travel weather is forecast along this route/)).toBeInTheDocument();
   });
