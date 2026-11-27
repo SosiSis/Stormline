@@ -120,8 +120,15 @@ function FitToRoutes({ routes, fitKey, padding }: Pick<Props, 'routes' | 'fitKey
   useEffect(() => {
     if (!fitKey || routesRef.current.length === 0) return;
     const bounds = L.latLngBounds(routesRef.current.flatMap((r) => r.path));
+    const size = map.getSize();
+    if (!bounds.isValid() || size.x <= 0 || size.y <= 0) return;
     const p = paddingRef.current;
-    map.fitBounds(bounds, { paddingTopLeft: [p.left, p.top], paddingBottomRight: [p.right, p.bottom], animate: true });
+    const scale = Math.min(1, (size.x * 0.8) / (p.left + p.right), (size.y * 0.8) / (p.top + p.bottom));
+    map.fitBounds(bounds, {
+      paddingTopLeft: [p.left * scale, p.top * scale],
+      paddingBottomRight: [p.right * scale, p.bottom * scale],
+      animate: true,
+    });
   }, [map, fitKey]);
   return null;
 }
@@ -160,10 +167,10 @@ function HeatLayer({ points, hour, visible }: { points: HeatPoint[] | undefined;
       if (map.hasLayer(l)) map.removeLayer(l);
       return;
     }
+    if (!map.hasLayer(l)) map.addLayer(l);
     const radius = heatRadiusPx(zoom, map.getCenter().lat);
     l.setOptions({ radius, blur: Math.round(radius * 0.8) });
     l.setLatLngs(visible ? tuples : []);
-    if (!map.hasLayer(l)) map.addLayer(l);
   }, [map, visible, points, tuples, zoom]);
 
   return null;

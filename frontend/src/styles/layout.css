@@ -70,6 +70,6 @@
   .details { display: none; }
   .dock, .app--details .dock { left: var(--gutter); right: var(--gutter); flex-wrap: wrap; gap: 10px; }
   .map-controls, .app--details .map-controls { top: auto; bottom: 150px; }
-  .assistant, .app--details .assistant { right: var(--gutter); bottom: 205px; }
+  .assistant, .app--details .assistant { left: var(--gutter); right: auto; bottom: 205px; }
   .app--focus .sidebar { transform: translateY(-120%); }
 }
