@@ -1,0 +1,36 @@
+:root {
+  /* Surfaces — dark rail + light cards, after the Velto Logistic reference */
+  --ink: #15171a;
+  --ink-2: #1e2125;
+  --ink-3: #2a2d32;
+  --ink-line: #34383e;
+  --on-ink: #f2f3f5;
+  --on-ink-dim: #9aa0a8;
+
+  --paper: #f6f6f4;
+  --card: #ffffff;
+  --line: #e8e8e4;
+  --text: #17181a;
+  --text-dim: #6a6f76;
+
+  --accent: #ff5a1f;
+  --accent-hover: #ff7440;
+  --accent-soft: #fff0e8;
+  --accent-ink: #b83a07;
+  --danger: #e03e3e;
+
+  --radius-lg: 22px;
+  --radius-md: 14px;
+  --radius-sm: 10px;
+  --gutter: 16px;
+  --sidebar-w: 372px;
+  --details-w: 392px;
+  --shadow-float: 0 12px 32px rgba(20, 22, 26, 0.18), 0 2px 6px rgba(20, 22, 26, 0.1);
+
+  font-family: 'Montserrat Variable', Montserrat, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--text);
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+}

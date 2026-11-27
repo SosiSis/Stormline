@@ -1,0 +1,75 @@
+.app { position: fixed; inset: 0; }
+.map-layer { position: absolute; inset: 0; z-index: 0; }
+.map { width: 100%; height: 100%; }
+
+/* Floating panels sit above Leaflet's panes (max z-index 1000). */
+.sidebar, .details, .dock, .map-controls, .assistant { position: absolute; z-index: 1100; transition: transform 0.25s ease, opacity 0.2s ease, right 0.25s ease, left 0.25s ease; }
+
+.sidebar {
+  top: var(--gutter); bottom: var(--gutter); left: var(--gutter);
+  width: var(--sidebar-w);
+  display: flex; flex-direction: column;
+  background: var(--ink); color: var(--on-ink);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-float);
+  overflow: hidden;
+}
+.app--sidebar-collapsed .sidebar { transform: translateX(calc(-100% - var(--gutter) * 2)); opacity: 0; pointer-events: none; visibility: hidden; }
+.sidebar__scroll { flex: 1; overflow-y: auto; padding: 4px 18px 20px; display: flex; flex-direction: column; gap: 14px; scrollbar-width: thin; scrollbar-color: var(--ink-line) transparent; }
+
+.details {
+  top: var(--gutter); bottom: var(--gutter); right: var(--gutter);
+  width: var(--details-w);
+  display: flex; flex-direction: column; gap: 14px;
+  background: var(--card);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-float);
+  padding: 18px;
+  overflow: hidden;
+}
+
+.dock {
+  bottom: var(--gutter);
+  left: calc(var(--sidebar-w) + var(--gutter) * 2);
+  right: var(--gutter);
+  margin-inline: auto;
+  max-width: 760px;
+  display: flex; align-items: center; gap: 16px;
+  background: var(--card);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-float);
+  padding: 12px 18px;
+}
+.app--details .dock {
+  right: calc(var(--details-w) + var(--gutter) * 2);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 38px;
+  gap: 12px;
+}
+.app--details .dock .toggle,
+.app--details .dock__toggle-copy { min-width: 0; white-space: normal; }
+.app--details .dock__slider { grid-column: 1 / -1; width: 100%; min-width: 0; }
+
+.map-controls {
+  top: var(--gutter); right: var(--gutter);
+  display: flex; flex-direction: column; gap: 10px;
+}
+.app--details .map-controls { right: calc(var(--details-w) + var(--gutter) * 2); }
+.assistant { right: var(--gutter); bottom: var(--gutter); }
+.app--details .assistant { right: calc(var(--details-w) + var(--gutter) * 2); }
+.assistant { z-index: 1200; }
+
+/* Map-only mode: panels slide away, controls and the heatmap dock stay. */
+.app--focus .sidebar { transform: translateX(calc(-100% - var(--gutter) * 2)); opacity: 0; pointer-events: none; visibility: hidden; }
+.app--focus .dock { left: var(--gutter); }
+.app--sidebar-collapsed:not(.app--focus) .dock { left: var(--gutter); }
+
+@media (max-width: 900px) {
+  :root { --sidebar-w: auto; }
+  .sidebar { right: var(--gutter); bottom: auto; width: auto; max-height: 56vh; }
+  .details { display: none; }
+  .dock, .app--details .dock { left: var(--gutter); right: var(--gutter); flex-wrap: wrap; gap: 10px; }
+  .map-controls, .app--details .map-controls { top: auto; bottom: 150px; }
+  .assistant, .app--details .assistant { right: var(--gutter); bottom: 205px; }
+  .app--focus .sidebar { transform: translateY(-120%); }
+}

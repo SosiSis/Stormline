@@ -1,0 +1,7 @@
+-r requirements.txt
+pytest>=8.0
+pytest-django>=4.8
+responses>=0.25
+mypy>=1.11
+ruff>=0.6
+types-requests
